@@ -137,16 +137,12 @@ class AuthService {
   }
 
   Future<void> forgotPassword({required String email}) async {
-    try {
-      debugPrint('Chamando endpoint /auth/forgot-password com: $email');
-      await _dio.post<void>(
-        '/auth/forgot-password',
-        data: {'email': email},
-      );
-      debugPrint('E-mail de recuperação enviado!');
-    } catch (e) {
-      throw Exception('Erro ao enviar e-mail de recuperação.');
-    }
+    debugPrint('Chamando endpoint /auth/forgot-password com: $email');
+    await _dio.post<void>(
+      '/auth/forgot-password',
+      data: {'email': email},
+    );
+    debugPrint('E-mail de recuperação enviado!');
   }
 
   Future<void> changePassword({

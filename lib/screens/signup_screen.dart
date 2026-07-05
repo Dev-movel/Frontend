@@ -74,10 +74,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => VerifyEmailScreen(
-            email: _emailController.text.trim(),
-          ),
+        PageRouteBuilder(
+          opaque: false,
+          barrierDismissible: true,
+          barrierColor: Colors.black54,
+          transitionDuration: const Duration(milliseconds: 300),
+          pageBuilder: (_, __, ___) =>
+              VerifyEmailScreen(email: _emailController.text.trim()),
+          transitionsBuilder: (_, animation, __, child) =>
+              FadeTransition(opacity: animation, child: child),
         ),
       );
     } catch (e) {
@@ -271,84 +276,97 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   if (value == null || value.trim().isEmpty) {
                     return 'Informe seu e-mail.';
                   }
-                  if (!value.contains('@')) {
-                    return 'E-mail inválido.';
+                  if (!value.trim().endsWith('@alunos.utfpr.edu.br')) {
+                    return 'Use seu e-mail @alunos.utfpr.edu.br.';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 18),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final useRow = constraints.maxWidth > 480;
+                  final senhaField = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _FieldLabel('SENHA'),
+                      const SizedBox(height: 8),
+                      EditorialInput(
+                        controller: _senhaController,
+                        hint: '••••••••',
+                        icon: Icons.lock_outline,
+                        obscure: _obscurePassword,
+                        validator: (value) {
+                          if (value == null || value.length < 6) {
+                            return 'Mínimo 6 caracteres.';
+                          }
+                          return null;
+                        },
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                  final confirmarField = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _FieldLabel('CONFIRMAR SENHA'),
+                      const SizedBox(height: 8),
+                      EditorialInput(
+                        controller: _confirmacaoController,
+                        hint: '••••••••',
+                        icon: Icons.verified_user_outlined,
+                        obscure: _obscureConfirm,
+                        validator: (value) {
+                          if (value != _senhaController.text) {
+                            return 'Senhas não coincidem.';
+                          }
+                          return null;
+                        },
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirm
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirm = !_obscureConfirm;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                  if (useRow) {
+                    return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const _FieldLabel('SENHA'),
-                        const SizedBox(height: 8),
-                        EditorialInput(
-                          controller: _senhaController,
-                          hint: '••••••••',
-                          icon: Icons.lock_outline,
-                          obscure: _obscurePassword,
-                          validator: (value) {
-                            if (value == null || value.length < 6) {
-                              return 'Mínimo 6 caracteres.';
-                            }
-                            return null;
-                          },
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                        ),
+                        Expanded(child: senhaField),
+                        const SizedBox(width: 16),
+                        Expanded(child: confirmarField),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const _FieldLabel('CONFIRMAR'),
-                        const SizedBox(height: 8),
-                        EditorialInput(
-                          controller: _confirmacaoController,
-                          hint: '••••••••',
-                          icon: Icons.verified_user_outlined,
-                          obscure: _obscureConfirm,
-                          validator: (value) {
-                            if (value != _senhaController.text) {
-                              return 'Senhas não coincidem.';
-                            }
-                            return null;
-                          },
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureConfirm
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscureConfirm = !_obscureConfirm;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      senhaField,
+                      const SizedBox(height: 18),
+                      confirmarField,
+                    ],
+                  );
+                },
               ),
 
               const SizedBox(height: 20),
@@ -375,7 +393,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               Center(
                 child: GestureDetector(
                   onTap: () {
-                    Navigator.pop(context);
+                    Navigator.pushReplacementNamed(context, '/login');
                   },
                   child: RichText(
                     text: TextSpan(

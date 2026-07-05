@@ -22,6 +22,19 @@ import 'screens/premiacoes_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+PageRouteBuilder _modalRoute(RouteSettings settings, Widget page) {
+  return PageRouteBuilder(
+    settings: settings,
+    opaque: false,
+    barrierDismissible: true,
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (_, animation, __, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -55,9 +68,7 @@ class MyApp extends StatelessWidget {
       initialRoute: initialRoute,
 
       routes: {
-        '/login': (_) => const LoginScreen(),
         '/home': (_) => const HomeScreen(),
-        '/register': (_) => const SignUpScreen(),
         '/doar': (_) => const CreateDonationScreen(),
         '/dashboard': (_) => const DashboardScreen(),
         '/profile': (_) => const ProfileScreen(),
@@ -74,39 +85,22 @@ class MyApp extends StatelessWidget {
         if (settings.name?.startsWith('/reset-password') ?? false) {
           final uri = Uri.parse(settings.name ?? '');
           final token = uri.queryParameters['token'] ?? '';
-
-          return PageRouteBuilder(
-            settings: settings,
-            opaque: false,
-            barrierDismissible: true,
-            barrierColor: Colors.black54,
-            transitionDuration: const Duration(milliseconds: 300),
-            pageBuilder: (_, __, ___) => ResetPasswordScreen(token: token),
-            transitionsBuilder: (_, animation, __, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            },
-          );
+          return _modalRoute(settings, ResetPasswordScreen(token: token));
         }
 
         // FORGOT PASSWORD (abre modal)
         if (settings.name == '/forgot-password') {
-          return PageRouteBuilder(
-            settings: settings,
-            opaque: false,
-            barrierDismissible: true,
-            barrierColor: Colors.black54,
-            transitionDuration: const Duration(milliseconds: 300),
-            pageBuilder: (_, __, ___) => const ForgotPasswordScreen(),
-            transitionsBuilder: (_, animation, __, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            },
-          );
+          return _modalRoute(settings, const ForgotPasswordScreen());
+        }
+
+        // LOGIN (abre modal)
+        if (settings.name == '/login') {
+          return _modalRoute(settings, const LoginScreen());
+        }
+
+        // REGISTER (abre modal)
+        if (settings.name == '/register') {
+          return _modalRoute(settings, const SignUpScreen());
         }
 
         // CHAT (tela dedicada)

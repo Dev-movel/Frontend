@@ -10,9 +10,7 @@ import '../screens/notificacoes_screen.dart';
 
 class AppRoutes {
   static Map<String, WidgetBuilder> get routes => {
-        '/login': (_) => const LoginScreen(),
         '/home': (_) => const HomeScreen(),
-        '/register': (_) => const SignUpScreen(),
         '/doar': (_) => const CreateDonationScreen(),
         '/mapa': (_) => const TelaDoMapa(),
         '/notificacoes': (_) => const NotificacoesScreen(),
@@ -29,15 +27,29 @@ class AppRoutes {
       return _createModalRoute(ResetPasswordScreen(token: token), settings);
     }
 
+    // Rota de Login como modal
+    if (name == '/login') {
+      return _createModalRoute(const LoginScreen(), settings);
+    }
+
     // Rota de Forgot Password (clique no login)
     if (name == '/forgot-password') {
       return _createModalRoute(const ForgotPasswordScreen(), settings);
+    }
+
+    // Rota de Register como modal
+    if (name == '/register') {
+      return _createModalRoute(const SignUpScreen(), settings);
     }
 
     return null;
   }
 
   // Função auxiliar para criar o efeito de Modal sobreposto
+  static Route createModalRoute(Widget page, [RouteSettings? settings]) {
+    return _createModalRoute(page, settings ?? const RouteSettings());
+  }
+
   static Route _createModalRoute(Widget page, RouteSettings settings) {
     return PageRouteBuilder(
       settings: settings,

@@ -83,12 +83,22 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       );
 
       if (!mounted) return;
+
+      _showMessage('Conta cadastrada com sucesso! Bem-vindo(a)!', false);
+
+      await Future.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
+
       Navigator.pushReplacementNamed(context, '/home');
     } on DioException catch (e) {
-      _showMessage(_friendlyVerifyError(e), true);
-      _clearOtp();
-    } catch (_) {
-      _showMessage('Erro inesperado.', true);
+      if (mounted) {
+        _showMessage(_friendlyVerifyError(e), true);
+        _clearOtp();
+      }
+    } catch (e) {
+      if (mounted) {
+        _showMessage('Erro inesperado. Tente novamente.', true);
+      }
     } finally {
       if (mounted) {
         setState(() => _isVerifying = false);
@@ -139,23 +149,41 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   }
 
   String _friendlyVerifyError(DioException e) {
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.connectionError) {
+      return 'Sem conexão. Verifique sua internet.';
+    }
     switch (e.response?.statusCode) {
       case 400:
-        return 'Código inválido.';
-      case 422:
-        return 'Código expirado.';
+        return 'Código inválido. Verifique e tente novamente.';
+      case 401:
+        return 'Código incorreto.';
       case 404:
         return 'Usuário não encontrado.';
+      case 410:
+      case 422:
+        return 'Código expirado. Solicite um novo.';
+      case 429:
+        return 'Muitas tentativas. Aguarde alguns minutos.';
+      case 500:
+      case 502:
+      case 503:
+        return 'Erro no servidor. Tente novamente mais tarde.';
       default:
-        return 'Erro ao verificar.';
+        return 'Erro ao verificar código. Tente novamente.';
     }
   }
 
   String _friendlyResendError(DioException e) {
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.connectionError) {
+      return 'Sem conexão. Verifique sua internet.';
+    }
     if (e.response?.statusCode == 429) {
       return 'Aguarde antes de reenviar.';
     }
-    return 'Erro ao reenviar.';
+    return 'Erro ao reenviar. Tente novamente.';
   }
 
   @override
