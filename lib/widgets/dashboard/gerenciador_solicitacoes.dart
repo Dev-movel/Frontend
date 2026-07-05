@@ -67,13 +67,7 @@ class _ModalInteressadosBottomSheetState extends State<ModalInteressadosBottomSh
       widget.onSolicitacaoAceitaComSucesso?.call(widget.itemId);
       widget.onSolicitacaoAceita();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Solicitação aceita com sucesso! ✓'),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Solicitação aceita com sucesso! ✓'), backgroundColor: const Color(0xFF2D7A1F)));
 
       await Future.delayed(const Duration(milliseconds: 500));
       if (mounted) {

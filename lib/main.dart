@@ -21,6 +21,7 @@ import 'screens/conversas_screen.dart';
 import 'screens/premiacoes_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 PageRouteBuilder _modalRoute(RouteSettings settings, Widget page) {
   return PageRouteBuilder(
@@ -65,6 +66,7 @@ class MyApp extends StatelessWidget {
       title: 'DoaUTF',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
+      scaffoldMessengerKey: scaffoldMessengerKey,
       initialRoute: initialRoute,
 
       routes: {

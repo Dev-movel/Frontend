@@ -49,12 +49,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     if (!isAdmin) {
       if (!mounted) return;
       Navigator.of(context).pushReplacementNamed('/home');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Acesso negado.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Acesso negado.'), backgroundColor: Colors.red));
     } else {
       if (!mounted) return;
       setState(() {
@@ -63,96 +58,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     }
   }
 
-  void _mostrarDialogoCriarCategoria(BuildContext context) {
-    final formKey = GlobalKey<FormState>();
-    final nomeController = TextEditingController();
-    bool isSalvando = false;
-
+  void _abrirGerenciarCategorias(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: !isSalvando, 
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Text(
-                'Criar Nova Categoria',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              content: Form(
-                key: formKey,
-                child: TextFormField(
-                  controller: nomeController,
-                  enabled: !isSalvando,
-                  decoration: const InputDecoration(
-                    labelText: 'Nome da Categoria',
-                    hintText: 'Ex: Eletrônicos, Brinquedos',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.category_outlined),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Por favor, insira um nome.';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isSalvando ? null : () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D7A1F),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  onPressed: isSalvando
-                      ? null
-                      : () async {
-                          if (!formKey.currentState!.validate()) return;
-
-                          setDialogState(() => isSalvando = true);
-
-                          try {
-                            await AdminService.instance.criarCategoria(nomeController.text.trim());
-
-                            if (!context.mounted) return;
-                            Navigator.pop(context); // Fecha o Modal
-                            
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('✅ Categoria criada com sucesso!'),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          } catch (e) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Erro ao criar categoria: $e'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          } finally {
-                            setDialogState(() => isSalvando = false);
-                          }
-                        },
-                  child: isSalvando
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : const Text('Salvar', style: TextStyle(color: Colors.white)),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (context) => const _CategoriasDialog(),
     );
   }
 
@@ -165,7 +74,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   void _fazerLogout() {
     TokenStorage.instance.clearTokens();
-    Navigator.of(context).pushReplacementNamed('/login');
+    Navigator.of(context).pushReplacementNamed('/home');
   }
 
   @override
@@ -260,16 +169,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             },
           ),
           ListTile(
-            leading: const Icon(Icons.settings),
-            title: const Text('Configurações'),
-            onTap: () {},
-          ),
-          ListTile(
             leading: const Icon(Icons.post_add_rounded, color: Color(0xFF2D7A1F)),
             title: const Text('Gerenciar Categorias'),
             onTap: () {
               Navigator.pop(context);
-              _mostrarDialogoCriarCategoria(context); 
+              _abrirGerenciarCategorias(context);
             },
           ),
           const Divider(),
@@ -467,9 +371,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                                         await AdminService.instance.atualizarUsuario(id: rawId, denunciado: false);
                                         _carregarDados();
                                         if (!context.mounted) return;
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Denúncia cancelada!'), backgroundColor: Colors.green),
-                                        );
+                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Denúncia cancelada!'), backgroundColor: const Color(0xFF2D7A1F)));
                                       } catch (e) {
                                         if (!context.mounted) return;
                                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red));
@@ -555,7 +457,97 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 trailing: IconButton(
                   icon: const Icon(Icons.remove_red_eye, color: Colors.grey),
                   tooltip: 'Ver detalhes',
-                  onPressed: () {},
+                  onPressed: () async {
+                    final itemId = doacao["id"] ?? doacao["item_id"];
+                    if (itemId == null) return;
+
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => const Center(child: CircularProgressIndicator(color: Color(0xFF2D7A1F))),
+                    );
+
+                    try {
+                      final detalhes = await AdminService.instance.buscarDetalhesItem(itemId);
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop();
+
+                      final imagens = detalhes["imagens"] as List? ?? [];
+                      final caminho = imagens.isNotEmpty ? imagens[0]["caminho"] as String? : null;
+                      const baseUrl = 'http://localhost:3000/';
+
+                      showDialog(
+                        context: context,
+                        builder: (_) => Dialog(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 500, maxHeight: 560),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(20, 20, 8, 8),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          detalhes["titulo"] ?? 'Item',
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.close),
+                                        onPressed: () => Navigator.of(context).pop(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Divider(height: 1),
+                                Flexible(
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.all(20),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (caminho != null)
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Image.network(
+                                              '$baseUrl$caminho',
+                                              height: 180,
+                                              width: double.infinity,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                            ),
+                                          ),
+                                        const SizedBox(height: 12),
+                                        _detalheRow('Doador', nomeDoador),
+                                        _detalheRow('Categoria', detalhes["categoria"]?["nome"] ?? '-'),
+                                        _detalheRow('Status', detalhes["status"] ?? '-'),
+                                        _detalheRow('Postado em', _formatarData(detalhes["criado_em"])),
+                                        if (detalhes["descricao"] != null) ...[
+                                          const SizedBox(height: 8),
+                                          const Text('Descrição:', style: TextStyle(fontWeight: FontWeight.bold)),
+                                          const SizedBox(height: 4),
+                                          Text(detalhes["descricao"]),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao carregar detalhes do item.'), backgroundColor: const Color(0xFF2D7A1F)));
+                    }
+                  },
                 ),
               ),
             );
@@ -632,23 +624,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                                   await AdminService.instance.arquivarDenunciaItem(denuncia['item_id']);
 
                                   if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Denúncia arquivada. O post continua ativo.'),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Denúncia arquivada. O post continua ativo.'), backgroundColor: const Color(0xFF2D7A1F)));
 
                                   _carregarDados();
 
                                 } catch (e) {
                                   if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Erro ao processar: $e'),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao processar: $e'), backgroundColor: Colors.red));
                                 }
                               },
                             ),
@@ -669,9 +651,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                                   if (!context.mounted) return;
                                   
                                   // 3. Feedback de sucesso
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Item removido com sucesso!')),
-                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Item removido com sucesso!'), backgroundColor: const Color(0xFF2D7A1F)));
 
                                   // 4. Recarrega as listas da API resetando o estado visual
                                   _carregarDados();
@@ -723,6 +703,29 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         ) ??
         false;
   }
+
+  String _formatarData(dynamic valor) {
+    if (valor == null) return '-';
+    try {
+      final dt = DateTime.parse(valor.toString()).toLocal();
+      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
+    } catch (_) {
+      return valor.toString();
+    }
+  }
+
+  Widget _detalheRow(String label, String valor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label: ', style: const TextStyle(fontWeight: FontWeight.bold)),
+          Expanded(child: Text(valor)),
+        ],
+      ),
+    );
+  }
 }
 
 class _CardIndicador extends StatelessWidget {
@@ -764,6 +767,252 @@ class _CardIndicador extends StatelessWidget {
             style: TextStyle(fontSize: 14, color: Colors.grey[600], fontWeight: FontWeight.w500),
           ),
         ],
+      ),
+    );
+  }
+
+}
+
+class _CategoriasDialog extends StatefulWidget {
+  const _CategoriasDialog();
+
+  @override
+  State<_CategoriasDialog> createState() => _CategoriasDialogState();
+}
+
+class _CategoriasDialogState extends State<_CategoriasDialog> {
+  static const _green = Color(0xFF2D7A1F);
+
+  late Future<List<dynamic>> _futuro;
+  final _formKey = GlobalKey<FormState>();
+  final _nomeController = TextEditingController();
+  bool _salvando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _recarregar();
+  }
+
+  @override
+  void dispose() {
+    _nomeController.dispose();
+    super.dispose();
+  }
+
+  void _recarregar() {
+    setState(() {
+      _futuro = AdminService.instance.listarCategorias();
+    });
+  }
+
+  Future<void> _cadastrar(List<dynamic> categoriasExistentes) async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final nome = _nomeController.text.trim();
+    final duplicado = categoriasExistentes.any(
+      (c) => (c['nome'] as String).toLowerCase() == nome.toLowerCase(),
+    );
+
+    if (duplicado) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Já existe uma categoria com esse nome.'), backgroundColor: Colors.orange));
+      return;
+    }
+
+    setState(() => _salvando = true);
+    try {
+      await AdminService.instance.criarCategoria(nome);
+      _nomeController.clear();
+      _recarregar();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Categoria criada com sucesso!'), backgroundColor: const Color(0xFF2D7A1F)));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _salvando = false);
+    }
+  }
+
+  Future<void> _excluir(int id, String nome) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Excluir categoria'),
+        content: Text('Deseja excluir "$nome"?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+
+    try {
+      await AdminService.instance.excluirCategoria(id);
+      _recarregar();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Categoria excluída.'), backgroundColor: const Color(0xFF2D7A1F)));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: const BoxDecoration(
+                color: _green,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.category_outlined, color: Colors.white),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Gerenciar Categorias',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ],
+              ),
+            ),
+
+            // Formulário de cadastro
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: FutureBuilder<List<dynamic>>(
+                future: _futuro,
+                builder: (context, snapshot) {
+                  final categorias = snapshot.data ?? [];
+                  return Form(
+                    key: _formKey,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _nomeController,
+                            enabled: !_salvando,
+                            decoration: InputDecoration(
+                              labelText: 'Nova categoria',
+                              hintText: 'Ex: Eletrônicos',
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) return 'Informe um nome.';
+                              return null;
+                            },
+                            onFieldSubmitted: (_) => _cadastrar(categorias),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          height: 48,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _green,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            onPressed: _salvando ? null : () => _cadastrar(categorias),
+                            child: _salvando
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.add, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const Divider(height: 1),
+
+            // Lista de categorias
+            Expanded(
+              child: FutureBuilder<List<dynamic>>(
+                future: _futuro,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator(color: _green));
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Erro ao carregar categorias.', style: TextStyle(color: Colors.red[700])));
+                  }
+                  final categorias = snapshot.data ?? [];
+                  if (categorias.isEmpty) {
+                    return const Center(
+                      child: Text('Nenhuma categoria cadastrada.', style: TextStyle(color: Colors.grey)),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: categorias.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
+                    itemBuilder: (context, index) {
+                      final cat = categorias[index];
+                      final id = cat['id'] as int;
+                      final nome = cat['nome'] as String? ?? '-';
+                      return ListTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.label_outline, color: _green, size: 20),
+                        ),
+                        title: Text(nome, style: const TextStyle(fontWeight: FontWeight.w500)),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline, color: Colors.red),
+                          tooltip: 'Excluir',
+                          onPressed: () => _excluir(id, nome),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

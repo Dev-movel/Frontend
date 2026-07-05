@@ -32,7 +32,7 @@ class _MainShellState extends State<MainShell> {
   Future<void> _logout() async {
     await TokenStorage.instance.clearTokens();
     if (mounted) {
-      Navigator.pushReplacementNamed(context, '/login');
+      Navigator.pushReplacementNamed(context, '/home');
     }
   }
 

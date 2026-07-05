@@ -97,6 +97,28 @@ class AdminService {
     }
   }
 
+  Future<List<dynamic>> listarCategorias() async {
+    try {
+      final options = await _getAuthOptions();
+      final response = await _dio.get('/categorias', options: options);
+      if (response.data is List) return response.data as List<dynamic>;
+      return [];
+    } on DioException catch (e) {
+      debugPrint('❌ [GET /categorias] ${e.response?.statusCode}');
+      throw Exception('Erro ao listar categorias.');
+    }
+  }
+
+  Future<void> excluirCategoria(int id) async {
+    try {
+      final options = await _getAuthOptions();
+      await _dio.delete('/categorias/$id', options: options);
+    } on DioException catch (e) {
+      final msg = e.response?.data?['message'] ?? 'Erro ao excluir categoria.';
+      throw Exception(msg);
+    }
+  }
+
   Future<void> criarCategoria(String nome) async {
     try {
       final token = await TokenStorage.instance.getAccessToken(); 
@@ -133,6 +155,17 @@ Future<void> removerItemAdmin(int itemId) async {
     throw Exception('Erro ao remover o item via painel administrativo.');
   }
 }
+
+  Future<Map<String, dynamic>> buscarDetalhesItem(int itemId) async {
+    try {
+      final options = await _getAuthOptions();
+      final response = await _dio.get('/itens/$itemId', options: options);
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      debugPrint('❌ [GET /itens/$itemId] ${e.response?.statusCode}');
+      throw Exception('Erro ao buscar detalhes do item.');
+    }
+  }
 
   Future<List<dynamic>> buscarDoacoesAtivas() async {
     try {

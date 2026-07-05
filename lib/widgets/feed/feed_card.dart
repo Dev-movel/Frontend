@@ -208,18 +208,12 @@ class _Imagem extends StatelessWidget {
 
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Denúncia registrada! O administrador irá analisar.'),
-                            backgroundColor: Colors.green,
-                          ),
+                          const SnackBar(content: Text('Denúncia registrada! O administrador irá analisar.'), backgroundColor: Color(0xFF2D7A1F)),
                         );
                       } catch (e) {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Erro ao enviar denúncia: $e'),
-                            backgroundColor: Colors.red,
-                          ),
+                          SnackBar(content: Text('Erro ao enviar denúncia: $e'), backgroundColor: Colors.red),
                         );
                       }
                     }

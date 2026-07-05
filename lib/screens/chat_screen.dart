@@ -5,6 +5,7 @@ import '../services/chat_service.dart';
 import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/snackbar_helper.dart';
 
 class ChatScreen extends StatefulWidget {
   final int solicitacaoId;
@@ -116,12 +117,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (texto.isEmpty || _enviando) return;
 
     if (!_conectado) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sem conexão com o servidor. Tente novamente.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sem conexão com o servidor. Tente novamente.'), backgroundColor: Colors.red));
       return;
     }
 

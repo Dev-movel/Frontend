@@ -34,12 +34,7 @@ class _ChangePasswordModalState extends State<ChangePasswordModal> {
       
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Senha alterada com sucesso!'), 
-          backgroundColor: AppColors.profileGreen,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Senha alterada com sucesso!'), backgroundColor: const Color(0xFF2D7A1F)));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

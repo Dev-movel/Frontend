@@ -11,6 +11,7 @@ import '../widgets/dashboard/gerenciador_solicitacoes.dart';
 import '../widgets/dashboard/avaliacao_bottom_sheet.dart';
 import '../models/doacao.dart';
 import '../models/usuario.dart';
+import '../utils/snackbar_helper.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -127,9 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao carregar dashboard: ${e.toString()}'), backgroundColor: Colors.red),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao carregar dashboard: ${e.toString()}'), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

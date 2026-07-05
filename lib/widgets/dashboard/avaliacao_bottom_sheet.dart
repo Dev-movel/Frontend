@@ -56,12 +56,7 @@ class _AvaliacaoBottomSheetState extends State<AvaliacaoBottomSheet> {
 
   Future<void> _enviarAvaliacao() async {
     if (_nota == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selecione uma nota antes de enviar.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Selecione uma nota antes de enviar.'), backgroundColor: Colors.red));
       return;
     }
 
@@ -119,12 +114,7 @@ class _AvaliacaoBottomSheetState extends State<AvaliacaoBottomSheet> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Erro inesperado: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro inesperado: $e'), backgroundColor: Colors.red));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

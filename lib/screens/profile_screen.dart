@@ -68,9 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _cidadeController.text = _usuario!.endereco?.cidade ?? '';
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -94,12 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await UsuarioService.instance.updateMe(dados);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Perfil atualizado com sucesso!'),
-            backgroundColor: AppColors.primary,
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Perfil atualizado com sucesso!'), backgroundColor: const Color(0xFF2D7A1F)));
       }
     } catch (e) {
       if (mounted) {
